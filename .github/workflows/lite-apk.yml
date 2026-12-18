@@ -41,3 +41,12 @@ jobs:
         with:
           name: omalauncher-lite-debug
           path: app/build/outputs/apk/foss/debug/*.apk
+
+      - name: Publish to a release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          apk=$(ls app/build/outputs/apk/foss/debug/*.apk | head -1)
+          cp "$apk" omalauncher-lite-y5.apk
+          gh release delete v0.1.0-lite-y5 --yes --cleanup-tag 2>/dev/null || true
+          gh release create v0.1.0-lite-y5 omalauncher-lite-y5.apk --target "$GITHUB_SHA" --title "Omalauncher Lite (Y5)" --prerelease --notes "Debug-signed APK, Android 8+ (minSdk 26). Linux runtime off. Built for Huawei Y5 Prime 2018."
